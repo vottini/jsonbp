@@ -1,4 +1,5 @@
 
+import json
 import re
 import jsonbp
 
@@ -10,8 +11,10 @@ _defaults = {
 
 
 def _format(value, specs):
-	escaped = value.replace('"', '\\"')
-	return f'"{escaped}"'
+	if not isinstance(value, str):
+		raise jsonbp.SerializationException("Expected a string for String")
+
+	return json.dumps(value, ensure_ascii=False)
 
 
 def _parse(value, specs):

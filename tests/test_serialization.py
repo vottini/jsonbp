@@ -1,4 +1,5 @@
 
+import json
 import os
 import os.path
 import sys
@@ -74,6 +75,22 @@ for subdir in verificationSubdirs:
 import sys
 sys.path.append('..')
 import jsonbp
+
+@pytest.mark.parametrize("value", [
+	r"C:\temp",
+	"trailing\\",
+	'quoted "text"\nwith\ttabs and a null byte\0',
+])
+def testStringEscaping(value):
+	blueprint = jsonbp.load_string("root String")
+	assert json.loads(blueprint.serialize(value)) == value
+
+
+def testStringRejectsNonString():
+	blueprint = jsonbp.load_string("root String")
+	with pytest.raises(jsonbp.SerializationException):
+		blueprint.serialize(42)
+
 
 def testSerializations():
 	verified = 1
