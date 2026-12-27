@@ -43,8 +43,7 @@ def _format(value, specs):
 		thousandths = (leading, *separated) if leadingSize > 0 else separated
 		integer_part = separator.join((*thousandths, hundredths))
 
-	decimalPart = parts[1]
-	content = (radix.join([integer_part, decimalPart])
+	content = (radix.join([integer_part, parts[1]])
 		if len(parts) > 1
 		else integer_part)
 

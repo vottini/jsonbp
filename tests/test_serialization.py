@@ -128,6 +128,15 @@ def testSerializations():
 			print("OK")
 			verified += 1
 
+def testWholeDecimal():
+	blueprint = jsonbp.load_string('root Decimal')
+	assert blueprint.serialize(Decimal('42')) == '42'
+
+	blueprint = jsonbp.load_string('root Decimal (precision=0)')
+	success, value = blueprint.deserialize('123.75')
+	assert success and value == Decimal('123')
+	assert blueprint.serialize(value) == '123'
+
 if __name__ == "__main__":
 	testSerializations()
 
