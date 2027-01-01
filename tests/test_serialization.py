@@ -92,6 +92,26 @@ def testStringRejectsNonString():
 		blueprint.serialize(42)
 
 
+@pytest.mark.parametrize("schema, nullable_array, nullable_items", [
+	("root Integer[]", False, False),
+	("root nullable Integer[]", False, True),
+	("root Integer[nullableArray=true]", True, False),
+	("root nullable Integer[nullableArray=true]", True, True),
+])
+def testRootArrayNullability(schema, nullable_array, nullable_items):
+	blueprint = jsonbp.load_string(schema)
+	for value, allowed in [(None, nullable_array), ([None], nullable_items)]:
+		encoded = json.dumps(value)
+		success, result = blueprint.deserialize(encoded)
+		if allowed:
+			assert success and result == value
+			assert blueprint.serialize(value) == encoded
+		else:
+			assert not success and result.error_type() == jsonbp.ErrorType.NULL_VALUE
+			with pytest.raises(jsonbp.SerializationException):
+				blueprint.serialize(value)
+
+
 def testSerializations():
 	verified = 1
 

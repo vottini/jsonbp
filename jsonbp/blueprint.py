@@ -275,25 +275,17 @@ class JsonBlueprint:
 
 
   def validate(self, root_contents):
-    if is_array(self.root):
-      if root_contents is not None:
-        return self._validate_array(None, self.root,
-          root_contents)
-
-        if self.root.nullableArray:
-          return True, None
-
-        else:
-          return False, create_object_error(None,
-            ErrorType.NULL_VALUE, field="root")
-
-    if None == root_contents:
-      if self.root.nullable:
+    if root_contents is None:
+      nullable = (self.root.nullableArray if is_array(self.root)
+        else self.root.nullable)
+      if nullable:
         return True, None
 
-      else:
-        return False, create_object_error(None,
-          ErrorType.NULL_VALUE, field="root")
+      return False, create_object_error(None,
+        ErrorType.NULL_VALUE, field="root")
+
+    if is_array(self.root):
+      return self._validate_array(None, self.root, root_contents)
 
     root_kind = self.root.fieldKind
     root_type = self.root.fieldType
@@ -671,10 +663,6 @@ class JsonBlueprint:
     if self.root is None:
       msg = "No root defined for blueprint, unable to serialize"
       raise SerializationException(msg)
-
-    if content is None:
-      if self.root.nullable:
-        return 'null'
 
     return self._serialize_element(
       self.root,
